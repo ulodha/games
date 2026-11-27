@@ -6,6 +6,7 @@ import {
   createInitialTeams,
   getTurnMetadata,
   isMatchComplete,
+  moveRackSlot,
   reorderCards,
   summarizeMatch,
   toggleReviewSlotStatus,
@@ -78,6 +79,33 @@ describe('Rapid Charades game engine', () => {
 
     const clampedTop = reorderCards(sampleCards, 0, 'up');
     expect(clampedTop.map((c) => c.id)).toEqual(['c1', 'c2', 'c3', 'c4']);
+  });
+
+  it('moves rack slots into empty slots by swap and occupied slots by shift', () => {
+    const sparse = [sampleCards[0], null, sampleCards[2], null];
+    const movedToEmpty = moveRackSlot(sparse, 0, 3);
+    expect(movedToEmpty.map((c) => c?.id ?? null)).toEqual([
+      null,
+      null,
+      'c3',
+      'c1',
+    ]);
+
+    const full = [sampleCards[0], sampleCards[1], sampleCards[2], sampleCards[3]];
+    const shifted = moveRackSlot(full, 0, 2);
+    expect(shifted.map((c) => c?.id ?? null)).toEqual([
+      'c2',
+      'c3',
+      'c1',
+      'c4',
+    ]);
+
+    expect(moveRackSlot(sparse, 1, 2).map((c) => c?.id ?? null)).toEqual([
+      'c1',
+      null,
+      'c3',
+      null,
+    ]);
   });
 
   it('tracks rounds, turn progression, tie detection, and match highlights', () => {

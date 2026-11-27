@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import { unlockAudio } from '../../../lib/audio';
 import {
   DIFFICULTY_LABELS,
@@ -15,10 +16,22 @@ interface DrawSlotsScreenProps {
   speedPreset: SpeedPreset;
   onDealSlot: (slotIndex: number, diff: Difficulty) => void;
   onFlipSlot: (slotIndex: number) => void;
+  onMoveSlot: (fromIndex: number, toIndex: number) => void;
   onStartTimer: () => void;
 }
 
+interface DragState {
+  pointerId: number;
+  fromIndex: number;
+  startX: number;
+  startY: number;
+  offsetY: number;
+  hoverIndex: number;
+  active: boolean;
+}
+
 const TIERS: Difficulty[] = ['easy', 'medium', 'hard'];
+const DRAG_THRESHOLD_PX = 10;
 
 function FlipIcon() {
   return (
@@ -40,17 +53,125 @@ function FlipIcon() {
   );
 }
 
+function DragGripIcon() {
+  return (
+    <svg
+      className="drag-grip"
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <circle cx="5" cy="3.5" r="1.4" />
+      <circle cx="11" cy="3.5" r="1.4" />
+      <circle cx="5" cy="8" r="1.4" />
+      <circle cx="11" cy="8" r="1.4" />
+      <circle cx="5" cy="12.5" r="1.4" />
+      <circle cx="11" cy="12.5" r="1.4" />
+    </svg>
+  );
+}
+
 export function DrawSlotsScreen({
   activeTeam,
   slots,
   speedPreset,
   onDealSlot,
   onFlipSlot,
+  onMoveSlot,
   onStartTimer,
 }: DrawSlotsScreenProps) {
   const dropSchedule = SPEED_SCHEDULES[speedPreset].dropAtSec;
   const filledCount = slots.filter((c): c is DealtCard => c !== null).length;
   const allFilled = filledCount === slots.length;
+
+  const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [drag, setDrag] = useState<DragState | null>(null);
+
+  const findSlotIndexAtY = (clientY: number, fallback: number): number => {
+    for (let i = 0; i < slotRefs.current.length; i++) {
+      const el = slotRefs.current[i];
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      if (clientY >= rect.top && clientY <= rect.bottom) {
+        return i;
+      }
+    }
+    const first = slotRefs.current[0]?.getBoundingClientRect();
+    const last =
+      slotRefs.current[slotRefs.current.length - 1]?.getBoundingClientRect();
+    if (first && clientY < first.top) return 0;
+    if (last && clientY > last.bottom) return slotRefs.current.length - 1;
+    return fallback;
+  };
+
+  const handlePointerDown = (
+    idx: number,
+    e: React.PointerEvent<HTMLButtonElement>,
+  ) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture is unsupported
+    }
+    setDrag({
+      pointerId: e.pointerId,
+      fromIndex: idx,
+      startX: e.clientX,
+      startY: e.clientY,
+      offsetY: 0,
+      hoverIndex: idx,
+      active: false,
+    });
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    const isNowActive = drag.active || Math.hypot(dx, dy) > DRAG_THRESHOLD_PX;
+    if (!isNowActive) return;
+
+    const nextHover = findSlotIndexAtY(e.clientY, drag.hoverIndex);
+    setDrag((prev) =>
+      prev
+        ? {
+            ...prev,
+            active: true,
+            offsetY: dy,
+            hoverIndex: nextHover,
+          }
+        : null,
+    );
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore capture release errors
+    }
+
+    const { active, fromIndex, hoverIndex } = drag;
+    setDrag(null);
+
+    if (active) {
+      if (hoverIndex !== fromIndex) {
+        onMoveSlot(fromIndex, hoverIndex);
+      }
+    } else {
+      onFlipSlot(fromIndex);
+    }
+  };
+
+  const handlePointerCancel = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (drag && drag.pointerId === e.pointerId) {
+      setDrag(null);
+    }
+  };
 
   return (
     <div className="rc-screen">
@@ -73,11 +194,20 @@ export function DrawSlotsScreen({
                 ? 'Drops last'
                 : `Drops #${idx + 1}`;
 
+          const isDropTarget = Boolean(
+            drag?.active && drag.hoverIndex === idx && drag.fromIndex !== idx,
+          );
+
           if (!card) {
             return (
               <div
                 key={`empty-${idx}`}
-                className="recessed-slot"
+                ref={(el) => {
+                  slotRefs.current[idx] = el;
+                }}
+                className={`recessed-slot ${
+                  isDropTarget ? 'recessed-slot--drop-target' : ''
+                }`}
                 aria-label={`Empty Slot ${idx + 1}`}
               >
                 <div className="recessed-slot-inner">
@@ -118,14 +248,41 @@ export function DrawSlotsScreen({
           const tierTag = `${DIFFICULTY_LABELS[card.difficulty]} · ${card.points}pt${
             card.points > 1 ? 's' : ''
           } · ${dropSchedule[idx]}s`;
+          const isDraggingThis = Boolean(drag?.active && drag.fromIndex === idx);
 
           return (
-            <div key={card.id} className="recessed-slot recessed-slot--filled">
+            <div
+              key={card.id}
+              ref={(el) => {
+                slotRefs.current[idx] = el;
+              }}
+              className={`recessed-slot recessed-slot--filled ${
+                isDropTarget ? 'recessed-slot--drop-target' : ''
+              }`}
+            >
               <button
                 type="button"
-                className="flip-card-btn"
-                aria-label={`Slot ${idx + 1}, ${DIFFICULTY_LABELS[card.difficulty]}, showing ${activeWord}. Tap to flip to the other word.`}
-                onClick={() => onFlipSlot(idx)}
+                className={`flip-card-btn ${
+                  isDraggingThis ? 'flip-card-btn--dragging' : ''
+                }`}
+                style={
+                  isDraggingThis
+                    ? {
+                        transform: `translate3d(0, ${drag!.offsetY}px, 0) scale(1.03)`,
+                      }
+                    : undefined
+                }
+                aria-label={`${DIFFICULTY_LABELS[card.difficulty]} card showing ${activeWord}. Tap to flip or drag to reorder.`}
+                onPointerDown={(e) => handlePointerDown(idx, e)}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerCancel}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onFlipSlot(idx);
+                  }
+                }}
               >
                 <div className="flip-card-reveal">
                   <div
@@ -141,7 +298,10 @@ export function DrawSlotsScreen({
                           <FlipIcon />
                           <span>Flip</span>
                         </span>
-                        <span className="flip-tier-tag">{tierTag}</span>
+                        <span className="flip-card-top-right">
+                          <span className="flip-tier-tag">{tierTag}</span>
+                          <DragGripIcon />
+                        </span>
                       </div>
                       <div className="flip-card-word">{card.options[0]}</div>
                     </div>
@@ -154,7 +314,10 @@ export function DrawSlotsScreen({
                           <FlipIcon />
                           <span>Flip</span>
                         </span>
-                        <span className="flip-tier-tag">{tierTag}</span>
+                        <span className="flip-card-top-right">
+                          <span className="flip-tier-tag">{tierTag}</span>
+                          <DragGripIcon />
+                        </span>
                       </div>
                       <div className="flip-card-word">{card.options[1]}</div>
                     </div>

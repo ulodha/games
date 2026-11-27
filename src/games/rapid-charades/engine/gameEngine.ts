@@ -70,6 +70,34 @@ export function reorderCards(
   return copy;
 }
 
+export function moveRackSlot<T>(
+  slots: readonly (T | null)[],
+  fromIndex: number,
+  toIndex: number,
+): (T | null)[] {
+  if (
+    fromIndex === toIndex ||
+    fromIndex < 0 ||
+    fromIndex >= slots.length ||
+    toIndex < 0 ||
+    toIndex >= slots.length ||
+    slots[fromIndex] === null
+  ) {
+    return [...slots];
+  }
+
+  const copy = [...slots];
+  if (copy[toIndex] === null) {
+    copy[toIndex] = copy[fromIndex];
+    copy[fromIndex] = null;
+    return copy;
+  }
+
+  const [moved] = copy.splice(fromIndex, 1);
+  copy.splice(toIndex, 0, moved);
+  return copy;
+}
+
 export function applyTurnScore(
   teams: readonly Team[],
   teamId: string,

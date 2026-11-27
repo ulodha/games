@@ -22,6 +22,7 @@ import {
   createInitialTeams,
   getTurnMetadata,
   isMatchComplete,
+  moveRackSlot,
   toggleReviewSlotStatus,
 } from './engine/gameEngine';
 import {
@@ -166,6 +167,13 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
     vibrate(10);
   };
 
+  const handleMoveSlot = (fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex) return;
+    setRackCards((prev) => moveRackSlot(prev, fromIndex, toIndex) as RackSlots);
+    playTick(false);
+    vibrate(15);
+  };
+
   const handleStartCountdown = () => {
     if (rackCards.some((c) => c === null)) return;
     setLiveSlots(buildLiveSlots(rackCards as DealtCard[], config.speedPreset));
@@ -266,6 +274,7 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
           speedPreset={config.speedPreset}
           onDealSlot={handleDealSlot}
           onFlipSlot={handleFlipSlot}
+          onMoveSlot={handleMoveSlot}
           onStartTimer={handleStartCountdown}
         />
       )}
