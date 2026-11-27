@@ -228,7 +228,7 @@ export function LiveRackScreen({
               className={[
                 'rack-slot',
                 `rack-slot--${slot.status}`,
-                isActive ? `rack-slot--${slot.difficulty}` : '',
+                `rack-slot--${slot.difficulty}`,
                 isNext ? 'rack-slot--next' : '',
                 isUrgent ? 'rack-slot--urgent' : '',
               ]

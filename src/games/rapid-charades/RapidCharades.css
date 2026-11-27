@@ -763,15 +763,15 @@
 }
 
 .rack-slot--easy .rack-progress-fill {
-  background: linear-gradient(90deg, #ffffff 0%, #dbeafe 100%);
+  background: linear-gradient(90deg, #dbeafe 0%, #93c5fd 100%);
 }
 
 .rack-slot--medium .rack-progress-fill {
-  background: linear-gradient(90deg, #ffffff 0%, #dcfce7 100%);
+  background: linear-gradient(90deg, #dcfce7 0%, #86efac 100%);
 }
 
 .rack-slot--hard .rack-progress-fill {
-  background: linear-gradient(90deg, #ffffff 0%, #fee2e2 100%);
+  background: linear-gradient(90deg, #fee2e2 0%, #fca5a5 100%);
 }
 
 .rack-card-content {
@@ -820,11 +820,24 @@
 }
 
 .rack-slot--snatched {
-  background: #16a34a;
-  border-color: #14532d;
   color: #ffffff;
   cursor: default;
   box-shadow: none;
+}
+
+.rack-slot--snatched.rack-slot--easy {
+  background: #2563eb;
+  border-color: #1e3a8a;
+}
+
+.rack-slot--snatched.rack-slot--medium {
+  background: #16a34a;
+  border-color: #14532d;
+}
+
+.rack-slot--snatched.rack-slot--hard {
+  background: #dc2626;
+  border-color: #7f1d1d;
 }
 
 .rack-slot--snatched .rack-word,
@@ -832,14 +845,35 @@
   color: #ffffff;
 }
 
-.rack-slot--snatched .rack-snatch-cue {
+.rack-slot--snatched.rack-slot--easy .rack-snatch-cue {
+  color: #dbeafe;
+}
+
+.rack-slot--snatched.rack-slot--medium .rack-snatch-cue {
   color: #dcfce7;
 }
 
+.rack-slot--snatched.rack-slot--hard .rack-snatch-cue {
+  color: #fee2e2;
+}
+
 .rack-slot--snatched .diff-badge {
-  background: #14532d;
   color: #ffffff;
+}
+
+.rack-slot--snatched.rack-slot--easy .diff-badge {
+  background: #1e3a8a;
+  border-color: #dbeafe;
+}
+
+.rack-slot--snatched.rack-slot--medium .diff-badge {
+  background: #14532d;
   border-color: #dcfce7;
+}
+
+.rack-slot--snatched.rack-slot--hard .diff-badge {
+  background: #7f1d1d;
+  border-color: #fee2e2;
 }
 
 .rack-slot--swallowed {
