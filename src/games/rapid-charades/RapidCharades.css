@@ -9,20 +9,57 @@
   gap: 10px;
 }
 
+.rc-setup {
+  gap: 14px;
+  justify-content: space-between;
+}
+
 .rc-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 
-.rc-topbar-title {
+.icon-circle-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid var(--border-ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-btn-sm);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: 1.1rem;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+.icon-circle-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.icon-circle-btn:active {
+  transform: translateY(2px);
+  box-shadow: var(--shadow-btn-active);
+}
+
+.rc-game-logo {
+  padding: 6px 18px;
+  border-radius: var(--radius-pill);
+  border: 2.5px solid var(--border-ink);
+  background: linear-gradient(180deg, #ffe066 0%, #f59e0b 100%);
+  box-shadow: var(--shadow-btn-sm);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.18rem;
+  color: var(--ink);
+  line-height: 1.15;
+  text-align: center;
 }
 
 .rc-turn-badge {
@@ -38,20 +75,26 @@
 }
 
 .rc-panel {
-  padding: 16px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .rc-panel h2 {
-  font-size: 1.05rem;
+  font-size: 1.02rem;
 }
 
 .rc-section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.rc-add-team-btn,
+.rc-remove-team-btn {
+  min-height: 34px;
+  padding: 4px 10px;
 }
 
 .team-inputs {
@@ -67,10 +110,10 @@
 }
 
 .team-swatch {
-  width: 18px;
-  height: 18px;
-  border-radius: 6px;
-  border: 2px solid var(--border-ink);
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  border: 2.5px solid var(--border-ink);
   flex-shrink: 0;
 }
 
@@ -80,83 +123,288 @@
   height: 44px;
   padding: 0 12px;
   border-radius: 12px;
-  border: 2px solid var(--border-ink);
+  border: 2.5px solid var(--border-ink);
   font-size: 0.98rem;
-  font-weight: 700;
+  font-weight: 800;
   background: var(--bg-table);
   color: var(--ink);
 }
 
-.segmented-grid {
+/* Colorful Cycling Combo Buttons */
+.combo-grid {
   display: grid;
-  gap: 8px;
-}
-
-.segmented-grid--3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.seg-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 10px 6px;
-  border-radius: 14px;
-  border: 2px solid var(--border-ink);
-  background: var(--surface-soft);
-  color: var(--ink);
-  text-align: center;
-  transition: transform 80ms ease, background-color 120ms ease;
-}
-
-.seg-btn strong {
-  font-family: var(--font-display);
-  font-size: 0.88rem;
-}
-
-.seg-btn span {
-  font-size: 0.7rem;
-  color: var(--ink-muted);
-  font-weight: 600;
-}
-
-.seg-btn--active {
-  background: var(--accent-amber);
-  box-shadow: var(--shadow-btn-sm);
-}
-
-.seg-btn--active span {
-  color: var(--ink);
-}
-
-.toggle-row,
-.deck-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
-.toggle-row strong,
-.deck-row strong {
-  display: block;
-  font-size: 0.95rem;
+.combo-btn {
+  border-radius: 20px;
+  border: 3px solid var(--border-ink);
+  box-shadow: 0 6px 0 var(--border-ink);
+  padding: 12px 12px 10px;
+  color: #ffffff;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 80ms ease, box-shadow 80ms ease, background 180ms ease;
 }
 
-.muted-sub {
-  display: block;
-  font-size: 0.82rem;
-  color: var(--ink-muted);
-  line-height: 1.35;
+.combo-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--border-ink);
 }
 
-.toggle-check {
+.combo-btn--sky {
+  background: linear-gradient(160deg, #38bdf8 0%, #0284c7 100%);
+}
+
+.combo-btn--emerald {
+  background: linear-gradient(160deg, #34d399 0%, #059669 100%);
+}
+
+.combo-btn--violet {
+  background: linear-gradient(160deg, #a78bfa 0%, #7c3aed 100%);
+}
+
+.combo-btn--coral {
+  background: linear-gradient(160deg, #fb7185 0%, #dc2626 100%);
+}
+
+.combo-btn--amber {
+  background: linear-gradient(160deg, #fbbf24 0%, #d97706 100%);
+}
+
+.combo-btn--teal {
+  background: linear-gradient(160deg, #2dd4bf 0%, #0d9488 100%);
+}
+
+.combo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.combo-main-icon {
   width: 24px;
   height: 24px;
-  accent-color: var(--go);
-  cursor: pointer;
+}
+
+.combo-cycle-icon {
+  width: 17px;
+  height: 17px;
+  opacity: 0.85;
+}
+
+.combo-value {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.08rem;
+  line-height: 1.1;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+}
+
+.combo-sub {
+  font-size: 0.75rem;
+  font-weight: 800;
+  opacity: 0.92;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.combo-dots {
+  display: flex;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.combo-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  border: 1.5px solid rgba(35, 33, 46, 0.35);
+}
+
+.combo-dot--active {
+  background: #ffffff;
+  width: 18px;
+  border-radius: 999px;
+}
+
+/* Graphic Icon Dock (Mute / Buzz / Shuffle) */
+.icon-dock {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dock-btn {
+  position: relative;
+  height: 60px;
+  border-radius: 18px;
+  border: 3px solid var(--border-ink);
+  box-shadow: 0 5px 0 var(--border-ink);
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  transition: transform 80ms ease, box-shadow 80ms ease, background 150ms ease;
+}
+
+.dock-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--border-ink);
+}
+
+.dock-btn:disabled {
+  background: #e5e7eb;
+  color: #9ca3af;
+  border-color: #9ca3af;
+  box-shadow: none;
+  cursor: default;
+}
+
+.dock-btn--sound-on {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+}
+
+.dock-btn--buzz-on {
+  background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+}
+
+.dock-btn--off {
+  background: #d1d5db;
+  color: #4b5563;
+}
+
+.dock-btn--shuffle {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  color: var(--ink);
+}
+
+.dock-svg {
+  width: 28px;
+  height: 28px;
+}
+
+.dock-btn--spinning .dock-svg {
+  animation: spin-once 420ms ease;
+}
+
+@keyframes spin-once {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dock-count-badge {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #23212e;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.68rem;
+  line-height: 1.3;
+}
+
+/* 3D Illuminated Casino Start Button */
+.casino-bezel {
+  margin-top: auto;
+  padding: 9px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #4b5563 0%, #1f2937 52%, #111827 100%);
+  border: 3px solid #23212e;
+  box-shadow:
+    0 6px 0 #0f172a,
+    0 12px 28px rgba(15, 23, 42, 0.35),
+    inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+
+.casino-start-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 68px;
+  border-radius: 18px;
+  border: 2.5px solid #facc15;
+  background: radial-gradient(
+    ellipse at 50% 34%,
+    #86efac 0%,
+    #22c55e 42%,
+    #15803d 85%,
+    #14532d 100%
+  );
+  box-shadow:
+    0 7px 0 #0f5132,
+    0 0 26px 5px rgba(74, 222, 128, 0.68),
+    inset 0 3px 6px rgba(255, 255, 255, 0.7),
+    inset 0 -4px 8px rgba(5, 46, 22, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-3px);
+  animation: casino-pulse 1.6s ease-in-out infinite alternate;
+  transition: transform 70ms ease, box-shadow 70ms ease;
+}
+
+.casino-start-btn:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #0f5132,
+    0 0 32px 8px rgba(74, 222, 128, 0.85),
+    inset 0 3px 8px rgba(5, 46, 22, 0.65);
+}
+
+.casino-start-sheen {
+  position: absolute;
+  inset: 4px 10px auto 10px;
+  height: 42%;
+  border-radius: 14px 14px 50% 50%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  pointer-events: none;
+}
+
+.casino-start-label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.75rem;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  text-shadow:
+    0 2px 0 #14532d,
+    0 0 14px rgba(255, 255, 255, 0.85);
+}
+
+@keyframes casino-pulse {
+  from {
+    box-shadow:
+      0 7px 0 #0f5132,
+      0 0 18px 3px rgba(74, 222, 128, 0.55),
+      inset 0 3px 6px rgba(255, 255, 255, 0.7),
+      inset 0 -4px 8px rgba(5, 46, 22, 0.55);
+  }
+  to {
+    box-shadow:
+      0 7px 0 #0f5132,
+      0 0 32px 9px rgba(134, 239, 172, 0.9),
+      inset 0 3px 8px rgba(255, 255, 255, 0.85),
+      inset 0 -4px 8px rgba(5, 46, 22, 0.45);
+  }
 }
 
 /* Score Strip */
