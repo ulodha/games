@@ -51,21 +51,17 @@ export function DrawSlotsScreen({
   const dropSchedule = SPEED_SCHEDULES[speedPreset].dropAtSec;
   const filledCount = slots.filter((c): c is DealtCard => c !== null).length;
   const allFilled = filledCount === slots.length;
-  const potentialPts = slots.reduce(
-    (sum, card) => (card ? sum + card.points : sum),
-    0,
-  );
 
   return (
     <div className="rc-screen">
-      <header className="rc-phase-head">
+      <header className="rc-phase-head rc-phase-head--row">
+        <h1>Stack Your Deck!</h1>
         <span
           className="team-pill"
           style={{ backgroundColor: activeTeam.color }}
         >
           {activeTeam.name}
         </span>
-        <h1>Stack Your Deck!</h1>
       </header>
 
       <div className="slot-draw-list">
@@ -119,6 +115,9 @@ export function DrawSlotsScreen({
 
           const isFlipped = card.chosenIndex === 1;
           const activeWord = card.options[isFlipped ? 1 : 0];
+          const tierTag = `${DIFFICULTY_LABELS[card.difficulty]} · ${card.points}pt${
+            card.points > 1 ? 's' : ''
+          } · ${dropSchedule[idx]}s`;
 
           return (
             <div key={card.id} className="recessed-slot recessed-slot--filled">
@@ -140,13 +139,9 @@ export function DrawSlotsScreen({
                       <div className="flip-card-top">
                         <span className="flip-sign">
                           <FlipIcon />
-                          <span>Flip · 1/2</span>
+                          <span>Flip</span>
                         </span>
-                        <span className="flip-tier-tag">
-                          Slot {idx + 1} · {DIFFICULTY_LABELS[card.difficulty]} ·{' '}
-                          {card.points}pt{card.points > 1 ? 's' : ''} ·{' '}
-                          {dropSchedule[idx]}s
-                        </span>
+                        <span className="flip-tier-tag">{tierTag}</span>
                       </div>
                       <div className="flip-card-word">{card.options[0]}</div>
                     </div>
@@ -157,13 +152,9 @@ export function DrawSlotsScreen({
                       <div className="flip-card-top">
                         <span className="flip-sign">
                           <FlipIcon />
-                          <span>Flip · 2/2</span>
+                          <span>Flip</span>
                         </span>
-                        <span className="flip-tier-tag">
-                          Slot {idx + 1} · {DIFFICULTY_LABELS[card.difficulty]} ·{' '}
-                          {card.points}pt{card.points > 1 ? 's' : ''} ·{' '}
-                          {dropSchedule[idx]}s
-                        </span>
+                        <span className="flip-tier-tag">{tierTag}</span>
                       </div>
                       <div className="flip-card-word">{card.options[1]}</div>
                     </div>
@@ -176,22 +167,16 @@ export function DrawSlotsScreen({
       </div>
 
       <div className="rc-sticky-cta">
-        <div className="potential-bar">
-          <span>Max Possible Score</span>
-          <strong>{potentialPts} pts</strong>
-        </div>
         <button
           type="button"
-          className="btn btn--go btn--lg btn--full"
+          className="btn btn--go-lit btn--lg btn--full"
           disabled={!allFilled}
           onClick={() => {
             unlockAudio();
             onStartTimer();
           }}
         >
-          {allFilled
-            ? 'Wind Timer & Start! ▶'
-            : `Fill all 4 slots (${filledCount}/4)`}
+          {allFilled ? 'Go' : `Fill all 4 slots (${filledCount}/4)`}
         </button>
       </div>
     </div>
