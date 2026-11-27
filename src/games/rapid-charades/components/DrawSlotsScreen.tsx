@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { unlockAudio } from '../../../lib/audio';
 import {
   DIFFICULTY_LABELS,
@@ -85,7 +85,26 @@ export function DrawSlotsScreen({
   const allFilled = filledCount === slots.length;
 
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const seenCardIdsRef = useRef<Set<string>>(new Set());
+  const [dealingIds, setDealingIds] = useState<Set<string>>(() => new Set());
   const [drag, setDrag] = useState<DragState | null>(null);
+
+  useLayoutEffect(() => {
+    const newlyDealt: string[] = [];
+    for (const card of slots) {
+      if (card && !seenCardIdsRef.current.has(card.id)) {
+        seenCardIdsRef.current.add(card.id);
+        newlyDealt.push(card.id);
+      }
+    }
+    if (newlyDealt.length > 0) {
+      setDealingIds((prev) => {
+        const next = new Set(prev);
+        for (const id of newlyDealt) next.add(id);
+        return next;
+      });
+    }
+  }, [slots]);
 
   const findSlotIndexAtY = (clientY: number, fallback: number): number => {
     for (let i = 0; i < slotRefs.current.length; i++) {
@@ -131,6 +150,10 @@ export function DrawSlotsScreen({
     const dy = e.clientY - drag.startY;
     const isNowActive = drag.active || Math.hypot(dx, dy) > DRAG_THRESHOLD_PX;
     if (!isNowActive) return;
+
+    if (!drag.active && dealingIds.size > 0) {
+      setDealingIds(new Set());
+    }
 
     const nextHover = findSlotIndexAtY(e.clientY, drag.hoverIndex);
     setDrag((prev) =>
@@ -284,7 +307,21 @@ export function DrawSlotsScreen({
                   }
                 }}
               >
-                <div className="flip-card-reveal">
+                <div
+                  className={
+                    dealingIds.has(card.id) ? 'flip-card-reveal' : undefined
+                  }
+                  onAnimationEnd={(e) => {
+                    if (e.animationName === 'dealFlipIn') {
+                      setDealingIds((prev) => {
+                        if (!prev.has(card.id)) return prev;
+                        const next = new Set(prev);
+                        next.delete(card.id);
+                        return next;
+                      });
+                    }
+                  }}
+                >
                   <div
                     className={`flip-card-inner ${
                       isFlipped ? 'flip-card-inner--flipped' : ''
