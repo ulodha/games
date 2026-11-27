@@ -198,54 +198,51 @@ export function LiveRackScreen({
 
       <main className="mimer-rack" aria-label="Mimer Timer Rack">
         {slots.map((slot, idx) => {
+          const isActive = slot.status === 'active';
+          const isSnatched = slot.status === 'snatched';
           const remaining = Math.max(0, slot.dropAtSec - elapsedSec);
           const pct = Math.max(
             0,
             Math.min(100, (remaining / slot.dropAtSec) * 100),
           );
-          const isUrgent = slot.status === 'active' && remaining <= 3.5;
-          const isNext = slot.id === nextActiveId;
-          const sinkPx =
-            slot.status === 'active' && remaining < 4
-              ? Math.round(((4 - remaining) / 4) * 12)
-              : 0;
+          const isUrgent = isActive && remaining <= 3.5;
+          const isNext = isActive && slot.id === nextActiveId;
 
-          if (slot.status !== 'active') {
-            return (
-              <div
-                key={slot.id}
-                className={`rack-slot rack-slot--done rack-slot--${slot.status}`}
-              >
-                <div className="rack-done-row">
-                  <span className="rack-done-icon" aria-hidden="true">
-                    {slot.status === 'snatched' ? '✓' : '✕'}
-                  </span>
-                  <span className="rack-done-word">{slot.word}</span>
-                  <span className="rack-done-tag">
-                    {slot.status === 'snatched'
-                      ? `+${slot.points} pt${slot.points > 1 ? 's' : ''}`
-                      : 'SWALLOWED'}
-                  </span>
-                </div>
-              </div>
-            );
-          }
+          const statusText = isActive
+            ? `${remaining.toFixed(1)}s`
+            : isSnatched
+              ? '✓ SNATCHED'
+              : '✕ SWALLOWED';
+
+          const cueText = isActive
+            ? 'TAP TO SNATCH'
+            : isSnatched
+              ? `✓ SNATCHED · +${slot.points} PT${slot.points > 1 ? 'S' : ''}`
+              : '✕ TIME UP · 0 PTS';
 
           return (
             <button
               key={slot.id}
               type="button"
-              className={`rack-slot rack-slot--active rack-slot--${slot.difficulty} ${
-                isNext ? 'rack-slot--next' : ''
-              } ${isUrgent ? 'rack-slot--urgent' : ''}`}
-              style={{ transform: `translateY(${sinkPx}px)` }}
+              disabled={!isActive}
+              className={[
+                'rack-slot',
+                `rack-slot--${slot.status}`,
+                isActive ? `rack-slot--${slot.difficulty}` : '',
+                isNext ? 'rack-slot--next' : '',
+                isUrgent ? 'rack-slot--urgent' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
               onClick={() => handleSnatch(slot.id)}
             >
-              <div
-                className="rack-progress-fill"
-                style={{ width: `${pct}%` }}
-                aria-hidden="true"
-              />
+              {isActive && (
+                <div
+                  className="rack-progress-fill"
+                  style={{ width: `${pct}%` }}
+                  aria-hidden="true"
+                />
+              )}
               <div className="rack-card-content">
                 <div className="rack-card-meta">
                   <span className={`diff-badge diff-badge--${slot.difficulty}`}>
@@ -257,13 +254,13 @@ export function LiveRackScreen({
                       isUrgent ? 'rack-timer-num--urgent' : ''
                     }`}
                   >
-                    {remaining.toFixed(1)}s
+                    {statusText}
                   </span>
                 </div>
 
                 <div className="rack-word">{slot.word}</div>
 
-                <div className="rack-snatch-cue">TAP TO SNATCH</div>
+                <div className="rack-snatch-cue">{cueText}</div>
               </div>
             </button>
           );
