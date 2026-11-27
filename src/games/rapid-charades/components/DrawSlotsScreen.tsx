@@ -87,6 +87,7 @@ export function DrawSlotsScreen({
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const seenCardIdsRef = useRef<Set<string>>(new Set());
   const [dealingIds, setDealingIds] = useState<Set<string>>(() => new Set());
+  const [flippingIds, setFlippingIds] = useState<Set<string>>(() => new Set());
   const [drag, setDrag] = useState<DragState | null>(null);
 
   useLayoutEffect(() => {
@@ -105,6 +106,20 @@ export function DrawSlotsScreen({
       });
     }
   }, [slots]);
+
+  const triggerFlip = (slotIndex: number, cardId: string) => {
+    setFlippingIds((prev) => {
+      const next = new Set(prev);
+      next.add(cardId);
+      return next;
+    });
+    onFlipSlot(slotIndex);
+  };
+
+  const clearTransientAnimations = () => {
+    setDealingIds((prev) => (prev.size > 0 ? new Set() : prev));
+    setFlippingIds((prev) => (prev.size > 0 ? new Set() : prev));
+  };
 
   const findSlotIndexAtY = (clientY: number, fallback: number): number => {
     for (let i = 0; i < slotRefs.current.length; i++) {
@@ -151,8 +166,8 @@ export function DrawSlotsScreen({
     const isNowActive = drag.active || Math.hypot(dx, dy) > DRAG_THRESHOLD_PX;
     if (!isNowActive) return;
 
-    if (!drag.active && dealingIds.size > 0) {
-      setDealingIds(new Set());
+    if (!drag.active) {
+      clearTransientAnimations();
     }
 
     const nextHover = findSlotIndexAtY(e.clientY, drag.hoverIndex);
@@ -168,7 +183,10 @@ export function DrawSlotsScreen({
     );
   };
 
-  const handlePointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+  const handlePointerUp = (
+    cardId: string,
+    e: React.PointerEvent<HTMLButtonElement>,
+  ) => {
     if (!drag || drag.pointerId !== e.pointerId) return;
     try {
       if (e.currentTarget.hasPointerCapture(e.pointerId)) {
@@ -182,11 +200,12 @@ export function DrawSlotsScreen({
     setDrag(null);
 
     if (active) {
+      clearTransientAnimations();
       if (hoverIndex !== fromIndex) {
         onMoveSlot(fromIndex, hoverIndex);
       }
     } else {
-      onFlipSlot(fromIndex);
+      triggerFlip(fromIndex, cardId);
     }
   };
 
@@ -224,7 +243,7 @@ export function DrawSlotsScreen({
           if (!card) {
             return (
               <div
-                key={`empty-${idx}`}
+                key={`slot-${idx}`}
                 ref={(el) => {
                   slotRefs.current[idx] = el;
                 }}
@@ -272,10 +291,12 @@ export function DrawSlotsScreen({
             card.points > 1 ? 's' : ''
           } · ${dropSchedule[idx]}s`;
           const isDraggingThis = Boolean(drag?.active && drag.fromIndex === idx);
+          const isDealing = dealingIds.has(card.id);
+          const isFlipping = flippingIds.has(card.id);
 
           return (
             <div
-              key={card.id}
+              key={`slot-${idx}`}
               ref={(el) => {
                 slotRefs.current[idx] = el;
               }}
@@ -298,19 +319,17 @@ export function DrawSlotsScreen({
                 aria-label={`${DIFFICULTY_LABELS[card.difficulty]} card showing ${activeWord}. Tap to flip or drag to reorder.`}
                 onPointerDown={(e) => handlePointerDown(idx, e)}
                 onPointerMove={handlePointerMove}
-                onPointerUp={handlePointerUp}
+                onPointerUp={(e) => handlePointerUp(card.id, e)}
                 onPointerCancel={handlePointerCancel}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    onFlipSlot(idx);
+                    triggerFlip(idx, card.id);
                   }
                 }}
               >
                 <div
-                  className={
-                    dealingIds.has(card.id) ? 'flip-card-reveal' : undefined
-                  }
+                  className={isDealing ? 'flip-card-reveal' : undefined}
                   onAnimationEnd={(e) => {
                     if (e.animationName === 'dealFlipIn') {
                       setDealingIds((prev) => {
@@ -323,9 +342,23 @@ export function DrawSlotsScreen({
                   }}
                 >
                   <div
-                    className={`flip-card-inner ${
-                      isFlipped ? 'flip-card-inner--flipped' : ''
-                    }`}
+                    className={[
+                      'flip-card-inner',
+                      isFlipped ? 'flip-card-inner--flipped' : '',
+                      isFlipping ? 'flip-card-inner--animating' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    onTransitionEnd={(e) => {
+                      if (e.propertyName === 'transform') {
+                        setFlippingIds((prev) => {
+                          if (!prev.has(card.id)) return prev;
+                          const next = new Set(prev);
+                          next.delete(card.id);
+                          return next;
+                        });
+                      }
+                    }}
                   >
                     <div
                       className={`flip-card-face flip-card-face--front flip-card-face--${card.difficulty}`}
