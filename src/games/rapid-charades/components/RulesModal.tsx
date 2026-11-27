@@ -28,18 +28,17 @@ export function RulesModal({ onClose }: RulesModalProps) {
 
         <ol className="rules-steps">
           <li>
-            <strong>Choose your risk for each slot:</strong> Before seeing any
-            words, the Actor picks{' '}
+            <strong>Stack your deck:</strong> Tap{' '}
             <span className="tier-text tier-text--easy">Easy (1 pt)</span>,{' '}
             <span className="tier-text tier-text--medium">Medium (2 pts)</span>,
             or <span className="tier-text tier-text--hard">Hard (3 pts)</span>{' '}
-            for Slots 1–4.
+            inside each of the 4 recessed slots (Slot 1 drops first, Slot 4
+            drops last).
           </li>
           <li>
-            <strong>Pick 1 of 2 words per card:</strong> Each card gives you two
-            words of that chosen difficulty. Pick your favorite on all 4 cards
-            and reorder them — <strong>Slot 1 drops first</strong>, Slot 4 drops
-            last!
+            <strong>Flip to pick your word:</strong> Each colored card has two
+            words of that difficulty. Tap a card to flip between sides — the
+            word facing front when you hit Start is the one you&apos;ll act!
           </li>
           <li>
             <strong>Act fast &amp; SNATCH!</strong> All 4 cards sit in the Mimer

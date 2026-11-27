@@ -1,18 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
-import { setAudioMuted } from '../../lib/audio';
-import { setHapticsEnabled } from '../../lib/haptics';
+import { playTick, setAudioMuted } from '../../lib/audio';
+import { setHapticsEnabled, vibrate } from '../../lib/haptics';
 import { useWakeLock } from '../../lib/wakeLock';
 import { CountdownOverlay } from './components/CountdownOverlay';
 import { DrawSlotsScreen } from './components/DrawSlotsScreen';
 import { GameOverScreen } from './components/GameOverScreen';
 import { HandoffScreen } from './components/HandoffScreen';
 import { LiveRackScreen } from './components/LiveRackScreen';
-import { PickWordsScreen } from './components/PickWordsScreen';
 import { RulesModal } from './components/RulesModal';
 import { SetupScreen } from './components/SetupScreen';
 import { TurnReviewScreen } from './components/TurnReviewScreen';
 import {
-  dealFourCards,
+  dealSingleCard,
   getDeckStats,
   resetUsedWords,
 } from './engine/deck';
@@ -23,7 +22,6 @@ import {
   createInitialTeams,
   getTurnMetadata,
   isMatchComplete,
-  reorderCards,
   toggleReviewSlotStatus,
 } from './engine/gameEngine';
 import {
@@ -42,12 +40,14 @@ interface RapidCharadesAppProps {
   onBackToHub: () => void;
 }
 
-const EMPTY_SLOT_DIFFS: [
-  Difficulty | null,
-  Difficulty | null,
-  Difficulty | null,
-  Difficulty | null,
-] = [null, null, null, null];
+type RackSlots = [
+  DealtCard | null,
+  DealtCard | null,
+  DealtCard | null,
+  DealtCard | null,
+];
+
+const EMPTY_RACK_SLOTS: RackSlots = [null, null, null, null];
 
 export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
   const [phase, setPhase] = useState<GamePhase>('setup');
@@ -65,10 +65,7 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
   const [turnIndex, setTurnIndex] = useState(0);
   const [history, setHistory] = useState<TurnRecord[]>([]);
 
-  const [slotDifficulties, setSlotDifficulties] = useState<
-    [Difficulty | null, Difficulty | null, Difficulty | null, Difficulty | null]
-  >(EMPTY_SLOT_DIFFS);
-  const [dealtCards, setDealtCards] = useState<DealtCard[]>([]);
+  const [rackCards, setRackCards] = useState<RackSlots>(EMPTY_RACK_SLOTS);
   const [liveSlots, setLiveSlots] = useState<LiveSlot[]>([]);
   const [deckStats, setDeckStats] = useState(() => getDeckStats());
 
@@ -126,56 +123,52 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
     setTeams((prev) =>
       (keepTeams ? prev : createInitialTeams(2)).map((t, idx) => ({
         ...t,
-        name: t.name.trim() || TEAM_PALETTE[idx]?.defaultName || `Team ${idx + 1}`,
+        name:
+          t.name.trim() || TEAM_PALETTE[idx]?.defaultName || `Team ${idx + 1}`,
         score: 0,
       })),
     );
     setTotalRoundsPlanned(config.roundsPerTeam);
     setTurnIndex(0);
     setHistory([]);
-    setSlotDifficulties(EMPTY_SLOT_DIFFS);
-    setDealtCards([]);
+    setRackCards(EMPTY_RACK_SLOTS);
     setLiveSlots([]);
     setPhase('handoff');
   };
 
-  const handleSelectDifficulty = (slotIndex: number, diff: Difficulty) => {
-    setSlotDifficulties((prev) => {
-      const next = [...prev] as [
-        Difficulty | null,
-        Difficulty | null,
-        Difficulty | null,
-        Difficulty | null,
-      ];
-      next[slotIndex] = diff;
+  const handleDealSlot = (slotIndex: number, diff: Difficulty) => {
+    const excludeWords = rackCards
+      .filter((c): c is DealtCard => c !== null)
+      .flatMap((c) => c.options);
+    const card = dealSingleCard(diff, { excludeWords });
+    setDeckStats(getDeckStats());
+    setRackCards((prev) => {
+      const next = [...prev] as RackSlots;
+      next[slotIndex] = card;
       return next;
     });
+    playTick(false);
+    vibrate(15);
   };
 
-  const handleDealCards = () => {
-    if (slotDifficulties.some((d) => d === null)) return;
-    const cards = dealFourCards(
-      slotDifficulties as [Difficulty, Difficulty, Difficulty, Difficulty],
-    );
-    setDeckStats(getDeckStats());
-    setDealtCards(cards);
-    setPhase('pick');
-  };
-
-  const handleChooseWord = (cardId: string, optionIndex: 0 | 1) => {
-    setDealtCards((prev) =>
-      prev.map((card) =>
-        card.id === cardId ? { ...card, chosenIndex: optionIndex } : card,
-      ),
-    );
-  };
-
-  const handleMoveCard = (index: number, direction: 'up' | 'down') => {
-    setDealtCards((prev) => reorderCards(prev, index, direction));
+  const handleFlipSlot = (slotIndex: number) => {
+    setRackCards((prev) => {
+      const target = prev[slotIndex];
+      if (!target) return prev;
+      const next = [...prev] as RackSlots;
+      next[slotIndex] = {
+        ...target,
+        chosenIndex: target.chosenIndex === 1 ? 0 : 1,
+      };
+      return next;
+    });
+    playTick(false);
+    vibrate(10);
   };
 
   const handleStartCountdown = () => {
-    setLiveSlots(buildLiveSlots(dealtCards, config.speedPreset));
+    if (rackCards.some((c) => c === null)) return;
+    setLiveSlots(buildLiveSlots(rackCards as DealtCard[], config.speedPreset));
     setPhase('countdown');
   };
 
@@ -213,8 +206,7 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
       setPhase('gameover');
     } else {
       setTurnIndex(nextTurnIndex);
-      setSlotDifficulties(EMPTY_SLOT_DIFFS);
-      setDealtCards([]);
+      setRackCards(EMPTY_RACK_SLOTS);
       setLiveSlots([]);
       setPhase('handoff');
     }
@@ -223,8 +215,7 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
   const handlePlayTiebreaker = () => {
     setTotalRoundsPlanned((prev) => prev + 1);
     setTurnIndex((prev) => prev + 1);
-    setSlotDifficulties(EMPTY_SLOT_DIFFS);
-    setDealtCards([]);
+    setRackCards(EMPTY_RACK_SLOTS);
     setLiveSlots([]);
     setPhase('handoff');
   };
@@ -262,7 +253,7 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
           onOpenRules={() => setShowRules(true)}
           onExitGame={() => setPhase('setup')}
           onReadyToDraw={() => {
-            setSlotDifficulties(EMPTY_SLOT_DIFFS);
+            setRackCards(EMPTY_RACK_SLOTS);
             setPhase('draw');
           }}
         />
@@ -271,20 +262,10 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
       {phase === 'draw' && (
         <DrawSlotsScreen
           activeTeam={activeTeam}
-          slotDifficulties={slotDifficulties}
+          slots={rackCards}
           speedPreset={config.speedPreset}
-          onSelectDifficulty={handleSelectDifficulty}
-          onDealCards={handleDealCards}
-        />
-      )}
-
-      {phase === 'pick' && (
-        <PickWordsScreen
-          activeTeam={activeTeam}
-          cards={dealtCards}
-          speedPreset={config.speedPreset}
-          onChooseWord={handleChooseWord}
-          onMoveCard={handleMoveCard}
+          onDealSlot={handleDealSlot}
+          onFlipSlot={handleFlipSlot}
           onStartTimer={handleStartCountdown}
         />
       )}

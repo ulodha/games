@@ -139,7 +139,7 @@ input:focus-visible {
 }
 
 .btn--go {
-  background: var(--easy);
+  background: var(--go);
   color: #ffffff;
 }
 

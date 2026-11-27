@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { WORD_BANK } from '../../data/words';
-import { dealFourCards } from '../deck';
+import { dealFourCards, dealSingleCard } from '../deck';
 import { DIFFICULTY_POINTS } from '../types';
 
 describe('Rapid Charades word bank & deck', () => {
@@ -57,5 +57,26 @@ describe('Rapid Charades word bank & deck', () => {
     });
     const seen = cards.flatMap((c) => c.options);
     expect(new Set(seen).size).toBe(8);
+  });
+
+  it('deals single flip cards with front side selected and respects excludeWords across slots', () => {
+    const excludeWords = new Set<string>();
+    const tiers = ['easy', 'medium', 'hard', 'medium'] as const;
+
+    for (const tier of tiers) {
+      const card = dealSingleCard(tier, { excludeWords, persist: false });
+      expect(card.difficulty).toBe(tier);
+      expect(card.points).toBe(DIFFICULTY_POINTS[tier]);
+      expect(card.chosenIndex).toBe(0);
+      expect(card.options[0]).not.toBe(card.options[1]);
+      expect(WORD_BANK[tier]).toContain(card.options[0]);
+      expect(WORD_BANK[tier]).toContain(card.options[1]);
+      expect(excludeWords.has(card.options[0])).toBe(false);
+      expect(excludeWords.has(card.options[1])).toBe(false);
+      excludeWords.add(card.options[0]);
+      excludeWords.add(card.options[1]);
+    }
+
+    expect(excludeWords.size).toBe(8);
   });
 });

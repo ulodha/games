@@ -137,8 +137,8 @@
 }
 
 .status-badge--live {
-  background: var(--easy-bg);
-  color: var(--easy-border);
+  background: var(--go-bg);
+  color: var(--go-border);
 }
 
 .status-badge--soon {
@@ -207,7 +207,7 @@
 }
 
 .status-dot--on {
-  background: var(--easy);
+  background: var(--go);
 }
 
 .status-dot--off {

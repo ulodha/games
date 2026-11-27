@@ -67,6 +67,67 @@ function pickRandomIndex(length: number, rng: () => number): number {
   return Math.floor(rng() * length);
 }
 
+function drawTwoWords(
+  difficulty: Difficulty,
+  used: UsedWordsMap,
+  excludeWords: Set<string>,
+  rng: () => number,
+): [string, string] {
+  const allWords = WORD_BANK[difficulty];
+  const usedSet = new Set(used[difficulty]);
+
+  let pool = allWords.filter((w) => !usedSet.has(w) && !excludeWords.has(w));
+  if (pool.length < 2) {
+    // Reshuffle this difficulty tier while keeping words already in the current hand excluded
+    used[difficulty] = [];
+    pool = allWords.filter((w) => !excludeWords.has(w));
+  }
+
+  const firstIdx = pickRandomIndex(pool.length, rng);
+  const word1 = pool[firstIdx];
+  pool.splice(firstIdx, 1);
+
+  const secondIdx = pickRandomIndex(pool.length, rng);
+  const word2 = pool[secondIdx];
+
+  excludeWords.add(word1);
+  excludeWords.add(word2);
+  used[difficulty].push(word1, word2);
+
+  return [word1, word2];
+}
+
+/**
+ * Deals a single two-sided card of the given difficulty (front face selected by default).
+ * Avoids any words in `excludeWords` and persists used words unless `persist` is false.
+ */
+export function dealSingleCard(
+  difficulty: Difficulty,
+  options?: {
+    excludeWords?: Iterable<string>;
+    rng?: () => number;
+    persist?: boolean;
+  },
+): DealtCard {
+  const rng = options?.rng ?? Math.random;
+  const persist = options?.persist ?? true;
+  const used = persist ? loadUsedWords() : emptyUsedMap();
+  const excludeWords = new Set(options?.excludeWords ?? []);
+  const optionsPair = drawTwoWords(difficulty, used, excludeWords, rng);
+
+  if (persist) {
+    saveUsedWords(used);
+  }
+
+  return {
+    id: `card-${Date.now()}-${Math.floor(rng() * 100000)}`,
+    difficulty,
+    points: DIFFICULTY_POINTS[difficulty],
+    options: optionsPair,
+    chosenIndex: 0,
+  };
+}
+
 /**
  * Deals 4 cards matching the player's chosen difficulty for each slot.
  * Each card contains 2 distinct words of that exact difficulty.
@@ -85,36 +146,13 @@ export function dealFourCards(
   const used = persist ? loadUsedWords() : emptyUsedMap();
   const handWords = new Set<string>();
 
-  const cards: DealtCard[] = slotDifficulties.map((difficulty, idx) => {
-    const allWords = WORD_BANK[difficulty];
-    const usedSet = new Set(used[difficulty]);
-
-    let pool = allWords.filter((w) => !usedSet.has(w) && !handWords.has(w));
-    if (pool.length < 2) {
-      // Reshuffle this difficulty tier while keeping words already in this hand excluded
-      used[difficulty] = [];
-      pool = allWords.filter((w) => !handWords.has(w));
-    }
-
-    const firstIdx = pickRandomIndex(pool.length, rng);
-    const word1 = pool[firstIdx];
-    pool.splice(firstIdx, 1);
-
-    const secondIdx = pickRandomIndex(pool.length, rng);
-    const word2 = pool[secondIdx];
-
-    handWords.add(word1);
-    handWords.add(word2);
-    used[difficulty].push(word1, word2);
-
-    return {
-      id: `card-${Date.now()}-${idx}-${Math.floor(rng() * 10000)}`,
-      difficulty,
-      points: DIFFICULTY_POINTS[difficulty],
-      options: [word1, word2],
-      chosenIndex: null,
-    };
-  });
+  const cards: DealtCard[] = slotDifficulties.map((difficulty, idx) => ({
+    id: `card-${Date.now()}-${idx}-${Math.floor(rng() * 10000)}`,
+    difficulty,
+    points: DIFFICULTY_POINTS[difficulty],
+    options: drawTwoWords(difficulty, used, handWords, rng),
+    chosenIndex: null,
+  }));
 
   if (persist) {
     saveUsedWords(used);

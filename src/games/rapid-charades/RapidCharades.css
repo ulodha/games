@@ -155,7 +155,7 @@
 .toggle-check {
   width: 24px;
   height: 24px;
-  accent-color: var(--easy);
+  accent-color: var(--go);
   cursor: pointer;
 }
 
@@ -273,18 +273,35 @@
   font-size: 0.8rem;
 }
 
-/* Draw Slots */
+/* Draw Slots (Recessed Pockets & 3D Flip Cards) */
 .slot-draw-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
-.slot-draw-row {
+.recessed-slot {
+  border-radius: var(--radius-lg);
+  padding: 6px;
+  background: #e5dccb;
+  border: 2px solid #bfb39c;
+  box-shadow:
+    inset 0 4px 10px rgba(24, 22, 38, 0.22),
+    inset 0 -2px 0 rgba(255, 255, 255, 0.55);
+}
+
+.recessed-slot--filled {
+  background: #dcd1bc;
+}
+
+.recessed-slot-inner {
+  border-radius: 16px;
+  border: 2px dashed rgba(35, 33, 46, 0.28);
   padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  background: rgba(255, 253, 247, 0.28);
 }
 
 .slot-draw-label {
@@ -296,6 +313,7 @@
 .slot-draw-label strong {
   font-family: var(--font-display);
   font-size: 1rem;
+  color: var(--ink);
 }
 
 .slot-draw-label span {
@@ -315,36 +333,158 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  min-height: 54px;
   padding: 10px 6px;
   border-radius: 12px;
-  border: 2px solid var(--border-ink);
-  background: var(--surface-soft);
-  color: var(--ink);
-  font-weight: 800;
-  font-size: 0.88rem;
+  border: 2.5px solid var(--border-ink);
+  box-shadow: var(--shadow-btn-sm);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.92rem;
+  transition: transform 80ms ease, box-shadow 80ms ease, filter 120ms ease;
+}
+
+.tier-btn:active {
+  transform: translateY(2px);
+  box-shadow: var(--shadow-btn-active);
 }
 
 .tier-btn small {
   font-size: 0.74rem;
-  opacity: 0.85;
+  opacity: 0.92;
+  font-weight: 700;
 }
 
-.tier-btn--easy.tier-btn--selected {
+.tier-btn--easy {
   background: var(--easy);
-  color: #ffffff;
-  box-shadow: var(--shadow-btn-sm);
 }
 
-.tier-btn--medium.tier-btn--selected {
-  background: var(--accent-amber);
-  color: var(--ink);
-  box-shadow: var(--shadow-btn-sm);
+.tier-btn--medium {
+  background: var(--medium);
 }
 
-.tier-btn--hard.tier-btn--selected {
+.tier-btn--hard {
   background: var(--hard);
+}
+
+/* 3D Flip Card inside Recessed Slot */
+.flip-card-btn {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  perspective: 1000px;
+  text-align: left;
+  display: block;
+}
+
+.flip-card-reveal {
+  animation: dealFlipIn 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+@keyframes dealFlipIn {
+  from {
+    opacity: 0.35;
+    transform: rotateY(-180deg) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+.flip-card-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-card-inner--flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-card-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 16px;
+  border: 2.5px solid var(--border-ink);
+  box-shadow: var(--shadow-card);
+  padding: 12px 14px 16px;
+  min-height: 112px;
   color: #ffffff;
-  box-shadow: var(--shadow-btn-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.flip-card-face--front {
+  transform: rotateY(0deg);
+}
+
+.flip-card-face--back {
+  transform: rotateY(180deg);
+}
+
+.flip-card-face--easy {
+  background: linear-gradient(155deg, #3b82f6 0%, var(--easy) 100%);
+}
+
+.flip-card-face--medium {
+  background: linear-gradient(155deg, #22c55e 0%, var(--medium) 100%);
+}
+
+.flip-card-face--hard {
+  background: linear-gradient(155deg, #ef4444 0%, var(--hard) 100%);
+}
+
+.flip-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.flip-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.22);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+
+.flip-sign-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.flip-tier-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.flip-card-word {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.35rem, 5.2vw, 1.85rem);
+  line-height: 1.15;
+  text-align: center;
+  padding: 4px 0;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
 }
 
 .rc-sticky-cta {
@@ -365,91 +505,6 @@
   border-radius: 12px;
   font-size: 0.9rem;
   font-weight: 700;
-}
-
-/* Pick Words */
-.pick-cards-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.pick-card {
-  display: flex;
-  overflow: hidden;
-}
-
-.pick-card--easy {
-  border-left: 8px solid var(--easy);
-}
-
-.pick-card--medium {
-  border-left: 8px solid var(--accent-amber);
-}
-
-.pick-card--hard {
-  border-left: 8px solid var(--hard);
-}
-
-.pick-card-order {
-  width: 52px;
-  background: var(--surface-muted);
-  border-right: 2px solid var(--border-ink);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 4px;
-  flex-shrink: 0;
-}
-
-.order-btn {
-  width: 36px;
-  height: 28px;
-  border-radius: 8px;
-  border: 1.5px solid var(--border-ink);
-  background: var(--surface);
-  font-size: 0.72rem;
-  font-weight: 900;
-  color: var(--ink);
-}
-
-.order-btn:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
-.order-meta {
-  text-align: center;
-  line-height: 1.1;
-}
-
-.order-meta strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 0.9rem;
-}
-
-.order-meta span {
-  font-size: 0.7rem;
-  color: var(--ink-muted);
-  font-weight: 700;
-}
-
-.pick-card-body {
-  flex: 1;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.pick-card-badge-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
 }
 
 .diff-badge {
@@ -479,48 +534,6 @@
   color: var(--hard-border);
 }
 
-.slot-drop-hint {
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--ink-muted);
-}
-
-.word-choice-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.word-choice-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 48px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  border: 2px solid var(--border-ink);
-  background: var(--bg-table);
-  color: var(--ink);
-  text-align: left;
-  font-weight: 800;
-  font-size: 0.92rem;
-  line-height: 1.2;
-}
-
-.word-choice-btn--selected {
-  background: var(--accent-amber);
-  box-shadow: var(--shadow-btn-sm);
-}
-
-.word-choice-check {
-  font-size: 0.95rem;
-  flex-shrink: 0;
-}
-
-.word-choice-text {
-  overflow-wrap: anywhere;
-}
-
 /* Countdown */
 .countdown-screen {
   flex: 1;
@@ -543,7 +556,7 @@
 }
 
 .countdown-number--go {
-  color: var(--easy);
+  color: var(--go);
   text-shadow: 0 6px 0 var(--border-ink);
 }
 
@@ -576,7 +589,7 @@
 }
 
 .live-pip--snatched {
-  background: var(--easy);
+  background: var(--go);
 }
 
 .live-pip--swallowed {
@@ -596,8 +609,8 @@
   padding: 5px 10px;
   border-radius: var(--radius-pill);
   border: 2px solid var(--border-ink);
-  background: var(--easy-bg);
-  color: var(--easy-border);
+  background: var(--go-bg);
+  color: var(--go-border);
 }
 
 .mimer-rack {
@@ -668,11 +681,11 @@
 }
 
 .rack-slot--easy .rack-progress-fill {
-  background: linear-gradient(90deg, #ffffff 0%, #dcfce7 100%);
+  background: linear-gradient(90deg, #ffffff 0%, #dbeafe 100%);
 }
 
 .rack-slot--medium .rack-progress-fill {
-  background: linear-gradient(90deg, #ffffff 0%, #fef3c7 100%);
+  background: linear-gradient(90deg, #ffffff 0%, #dcfce7 100%);
 }
 
 .rack-slot--hard .rack-progress-fill {
@@ -809,7 +822,7 @@
 }
 
 .review-row--snatched {
-  background: var(--easy-bg);
+  background: var(--go-bg);
 }
 
 .review-row--swallowed {

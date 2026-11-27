@@ -90,7 +90,6 @@ export type GamePhase =
   | 'setup'
   | 'handoff'
   | 'draw'
-  | 'pick'
   | 'countdown'
   | 'live'
   | 'review'

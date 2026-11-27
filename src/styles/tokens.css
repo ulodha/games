@@ -19,14 +19,19 @@
   --accent-sky: #0ea5e9;
   --accent-emerald: #10b981;
 
-  /* Difficulty Tiers */
-  --easy: #16a34a;
-  --easy-bg: #dcfce7;
-  --easy-border: #15803d;
+  /* Semantic Action / Snatched Green */
+  --go: #16a34a;
+  --go-bg: #dcfce7;
+  --go-border: #15803d;
 
-  --medium: #d97706;
-  --medium-bg: #fef3c7;
-  --medium-border: #b45309;
+  /* Difficulty Tiers */
+  --easy: #2563eb;
+  --easy-bg: #dbeafe;
+  --easy-border: #1d4ed8;
+
+  --medium: #16a34a;
+  --medium-bg: #dcfce7;
+  --medium-border: #15803d;
 
   --hard: #dc2626;
   --hard-bg: #fee2e2;
