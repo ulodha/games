@@ -2,12 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { playTick, setAudioMuted } from '../../lib/audio';
 import { setHapticsEnabled, vibrate } from '../../lib/haptics';
 import { useWakeLock } from '../../lib/wakeLock';
-import { CountdownOverlay } from './components/CountdownOverlay';
-import { DrawSlotsScreen } from './components/DrawSlotsScreen';
 import { GameOverScreen } from './components/GameOverScreen';
-import { LiveRackScreen } from './components/LiveRackScreen';
 import { RulesModal } from './components/RulesModal';
 import { SetupScreen } from './components/SetupScreen';
+import { TurnBoardScreen } from './components/TurnBoardScreen';
 import { TurnReviewScreen } from './components/TurnReviewScreen';
 import {
   dealSingleCard,
@@ -245,29 +243,19 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
         />
       )}
 
-      {phase === 'draw' && (
-        <DrawSlotsScreen
+      {(phase === 'draw' || phase === 'countdown' || phase === 'live') && (
+        <TurnBoardScreen
+          key={`turn-${turnIndex}`}
+          mode={phase}
           activeTeam={activeTeam}
           slots={rackCards}
           speedPreset={config.speedPreset}
+          initialLiveSlots={liveSlots}
           onDealSlot={handleDealSlot}
           onFlipSlot={handleFlipSlot}
           onMoveSlot={handleMoveSlot}
-          onStartTimer={handleStartCountdown}
-        />
-      )}
-
-      {phase === 'countdown' && (
-        <CountdownOverlay
-          activeTeam={activeTeam}
-          onComplete={handleCountdownComplete}
-        />
-      )}
-
-      {phase === 'live' && (
-        <LiveRackScreen
-          activeTeam={activeTeam}
-          initialSlots={liveSlots}
+          onStartCountdown={handleStartCountdown}
+          onCountdownComplete={handleCountdownComplete}
           onTurnFinished={handleTurnFinished}
         />
       )}
