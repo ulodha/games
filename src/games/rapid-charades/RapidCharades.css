@@ -274,12 +274,6 @@
 }
 
 /* Draw Slots */
-.quick-presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
 .slot-draw-list {
   display: flex;
   flex-direction: column;

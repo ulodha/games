@@ -12,7 +12,6 @@ interface DrawSlotsScreenProps {
   slotDifficulties: [Difficulty | null, Difficulty | null, Difficulty | null, Difficulty | null];
   speedPreset: SpeedPreset;
   onSelectDifficulty: (slotIndex: number, diff: Difficulty) => void;
-  onApplyPreset: (diffs: [Difficulty, Difficulty, Difficulty, Difficulty]) => void;
   onDealCards: () => void;
 }
 
@@ -23,7 +22,6 @@ export function DrawSlotsScreen({
   slotDifficulties,
   speedPreset,
   onSelectDifficulty,
-  onApplyPreset,
   onDealCards,
 }: DrawSlotsScreenProps) {
   const dropSchedule = SPEED_SCHEDULES[speedPreset].dropAtSec;
@@ -32,11 +30,6 @@ export function DrawSlotsScreen({
     (sum, d) => (d ? sum + DIFFICULTY_POINTS[d] : sum),
     0,
   );
-
-  const applyRandom = () => {
-    const pick = (): Difficulty => TIERS[Math.floor(Math.random() * TIERS.length)];
-    onApplyPreset([pick(), pick(), pick(), pick()]);
-  };
 
   return (
     <div className="rc-screen">
@@ -47,49 +40,8 @@ export function DrawSlotsScreen({
         >
           {activeTeam.name}
         </span>
-        <h1>Step 1: Choose Slot Risk</h1>
-        <p className="muted-sub">
-          Pick Easy, Medium, or Hard for all 4 slots before seeing your cards.
-        </p>
+        <h1>Stack Your Deck!</h1>
       </header>
-
-      <div className="quick-presets" aria-label="Quick difficulty presets">
-        <button
-          type="button"
-          className="btn btn--ghost btn--sm"
-          onClick={() => onApplyPreset(['easy', 'easy', 'medium', 'medium'])}
-        >
-          2E + 2M
-        </button>
-        <button
-          type="button"
-          className="btn btn--ghost btn--sm"
-          onClick={() => onApplyPreset(['easy', 'medium', 'medium', 'hard'])}
-        >
-          1E + 2M + 1H
-        </button>
-        <button
-          type="button"
-          className="btn btn--ghost btn--sm"
-          onClick={() => onApplyPreset(['easy', 'easy', 'easy', 'easy'])}
-        >
-          All Easy
-        </button>
-        <button
-          type="button"
-          className="btn btn--ghost btn--sm"
-          onClick={() => onApplyPreset(['hard', 'hard', 'hard', 'hard'])}
-        >
-          All Hard
-        </button>
-        <button
-          type="button"
-          className="btn btn--ghost btn--sm"
-          onClick={applyRandom}
-        >
-          🎲 Mix
-        </button>
-      </div>
 
       <div className="slot-draw-list">
         {slotDifficulties.map((chosen, idx) => (

@@ -274,7 +274,6 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
           slotDifficulties={slotDifficulties}
           speedPreset={config.speedPreset}
           onSelectDifficulty={handleSelectDifficulty}
-          onApplyPreset={(diffs) => setSlotDifficulties(diffs)}
           onDealCards={handleDealCards}
         />
       )}
