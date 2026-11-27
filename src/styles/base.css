@@ -9,9 +9,11 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background-color: var(--bg-table);
-  background-image: radial-gradient(var(--bg-dot) 1.4px, transparent 1.4px);
-  background-size: 20px 20px;
+  background-color: #f59e0b;
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(255, 251, 235, 0.72) 0%, transparent 58%),
+    repeating-conic-gradient(from 0deg at 50% 45%, #fde68a 0deg 12deg, #fbbf24 12deg 24deg);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;

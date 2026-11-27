@@ -11,19 +11,61 @@
   text-align: center;
 }
 
-.party-title {
+.party-title-wrap {
+  position: relative;
   display: inline-block;
-  padding: 10px 26px;
+}
+
+.party-sparkle {
+  position: absolute;
+  font-size: 1.45rem;
+  line-height: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 0 rgba(35, 33, 46, 0.35));
+}
+
+.party-sparkle--tl {
+  top: -14px;
+  left: -18px;
+}
+
+.party-sparkle--br {
+  bottom: -10px;
+  right: -18px;
+}
+
+.party-title {
+  position: relative;
+  overflow: hidden;
+  display: inline-block;
+  padding: 11px 28px;
   border-radius: 22px;
-  background: linear-gradient(180deg, #ffdf6b 0%, #f59e0b 55%, #ea580c 100%);
-  border: 3.5px solid var(--border-ink);
+  background: linear-gradient(180deg, #fb7185 0%, #e11d48 58%, #be123c 100%);
+  border: 3px solid var(--border-ink);
   box-shadow:
     0 7px 0 var(--border-ink),
-    0 12px 24px rgba(31, 29, 43, 0.18);
+    0 14px 28px rgba(31, 29, 43, 0.24),
+    inset 0 2px 1px rgba(255, 255, 255, 0.55);
   transform: rotate(-1.5deg);
 }
 
+.party-title::before {
+  content: '';
+  position: absolute;
+  inset: 3px 8px auto 8px;
+  height: 44%;
+  border-radius: 14px 14px 50% 50%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  pointer-events: none;
+}
+
 .party-title-text {
+  position: relative;
+  z-index: 1;
   display: block;
   font-family: var(--font-display);
   font-weight: 900;
@@ -44,14 +86,17 @@
 }
 
 .game-tile {
+  position: relative;
+  overflow: hidden;
   width: min(100%, 312px);
   padding: 12px 12px 16px;
   border-radius: 28px;
-  border: 3.5px solid var(--border-ink);
+  border: 3px solid var(--border-ink);
   background: linear-gradient(180deg, #ffffff 0%, #fff8eb 100%);
   box-shadow:
-    0 9px 0 var(--border-ink),
-    0 18px 34px rgba(31, 29, 43, 0.2);
+    0 8px 0 var(--border-ink),
+    0 18px 34px rgba(31, 29, 43, 0.25),
+    inset 0 2px 1px rgba(255, 255, 255, 0.9);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -60,17 +105,17 @@
 }
 
 .game-tile:active {
-  transform: translateY(6px);
+  transform: translateY(5px);
   box-shadow:
     0 3px 0 var(--border-ink),
-    0 8px 16px rgba(31, 29, 43, 0.16);
+    0 8px 16px rgba(31, 29, 43, 0.2);
 }
 
 .game-tile-art-frame {
   width: 100%;
   aspect-ratio: 1 / 1;
   border-radius: 20px;
-  border: 3px solid var(--border-ink);
+  border: 2.5px solid var(--border-ink);
   overflow: hidden;
   background: #fef3c7;
 }

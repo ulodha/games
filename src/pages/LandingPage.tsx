@@ -17,9 +17,17 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
   return (
     <div className="page-shell landing">
       <header className="landing-header">
-        <h1 className="party-title">
-          <span className="party-title-text">Party Games</span>
-        </h1>
+        <div className="party-title-wrap">
+          <span className="party-sparkle party-sparkle--tl" aria-hidden="true">
+            ✨
+          </span>
+          <h1 className="party-title">
+            <span className="party-title-text">Party Games</span>
+          </h1>
+          <span className="party-sparkle party-sparkle--br" aria-hidden="true">
+            🎲
+          </span>
+        </div>
       </header>
 
       <main className="landing-stage">
