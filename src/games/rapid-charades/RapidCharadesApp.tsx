@@ -5,7 +5,6 @@ import { useWakeLock } from '../../lib/wakeLock';
 import { CountdownOverlay } from './components/CountdownOverlay';
 import { DrawSlotsScreen } from './components/DrawSlotsScreen';
 import { GameOverScreen } from './components/GameOverScreen';
-import { HandoffScreen } from './components/HandoffScreen';
 import { LiveRackScreen } from './components/LiveRackScreen';
 import { RulesModal } from './components/RulesModal';
 import { SetupScreen } from './components/SetupScreen';
@@ -134,7 +133,7 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
     setHistory([]);
     setRackCards(EMPTY_RACK_SLOTS);
     setLiveSlots([]);
-    setPhase('handoff');
+    setPhase('draw');
   };
 
   const handleDealSlot = (slotIndex: number, diff: Difficulty) => {
@@ -216,7 +215,7 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
       setTurnIndex(nextTurnIndex);
       setRackCards(EMPTY_RACK_SLOTS);
       setLiveSlots([]);
-      setPhase('handoff');
+      setPhase('draw');
     }
   };
 
@@ -225,7 +224,7 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
     setTurnIndex((prev) => prev + 1);
     setRackCards(EMPTY_RACK_SLOTS);
     setLiveSlots([]);
-    setPhase('handoff');
+    setPhase('draw');
   };
 
   return (
@@ -243,27 +242,6 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
           onStartGame={() => startFreshMatch(true)}
           onOpenRules={() => setShowRules(true)}
           onBackToHub={onBackToHub}
-        />
-      )}
-
-      {phase === 'handoff' && (
-        <HandoffScreen
-          roundNumber={roundNumber}
-          totalRounds={totalRoundsPlanned}
-          turnInMatch={turnIndex + 1}
-          totalTurns={teams.length * totalRoundsPlanned}
-          teams={teams}
-          activeTeam={activeTeam}
-          soundEnabled={config.soundEnabled}
-          onToggleSound={() =>
-            handleUpdateConfig({ soundEnabled: !config.soundEnabled })
-          }
-          onOpenRules={() => setShowRules(true)}
-          onExitGame={() => setPhase('setup')}
-          onReadyToDraw={() => {
-            setRackCards(EMPTY_RACK_SLOTS);
-            setPhase('draw');
-          }}
         />
       )}
 

@@ -507,47 +507,6 @@
   font-size: 1.1rem;
 }
 
-/* Handoff */
-.handoff-card {
-  flex: 1;
-  padding: 24px 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 14px;
-}
-
-.handoff-team-banner {
-  color: #ffffff;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 1.05rem;
-  padding: 6px 18px;
-  border-radius: var(--radius-pill);
-  border: 2.5px solid var(--border-ink);
-  box-shadow: var(--shadow-btn-sm);
-}
-
-.handoff-icon {
-  font-size: 3.4rem;
-  line-height: 1;
-  margin-top: 6px;
-}
-
-.handoff-title {
-  font-size: 1.4rem;
-}
-
-.handoff-note {
-  max-width: 36ch;
-  font-size: 0.95rem;
-  color: var(--ink-muted);
-  line-height: 1.45;
-  margin-bottom: 8px;
-}
-
 /* Phase Header */
 .rc-phase-head {
   display: flex;

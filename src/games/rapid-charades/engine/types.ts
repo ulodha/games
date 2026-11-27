@@ -88,7 +88,6 @@ export interface GameConfig {
 
 export type GamePhase =
   | 'setup'
-  | 'handoff'
   | 'draw'
   | 'countdown'
   | 'live'
