@@ -1,4 +1,5 @@
 let audioCtx: AudioContext | null = null;
+let noiseBuffer: AudioBuffer | null = null;
 let muted = false;
 
 function getAudioContext(): AudioContext | null {
@@ -66,6 +67,56 @@ function playTone(
   gain.connect(ctx.destination);
   osc.start(start);
   osc.stop(start + durationSec + 0.02);
+}
+
+function getNoiseBuffer(ctx: AudioContext, durationSec: number): AudioBuffer {
+  const sampleCount = Math.floor(ctx.sampleRate * durationSec);
+  if (
+    noiseBuffer &&
+    noiseBuffer.sampleRate === ctx.sampleRate &&
+    noiseBuffer.length === sampleCount
+  ) {
+    return noiseBuffer;
+  }
+  const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < sampleCount; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  noiseBuffer = buffer;
+  return buffer;
+}
+
+export function playSwoosh() {
+  if (muted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') {
+    void ctx.resume().catch(() => {});
+  }
+
+  const start = ctx.currentTime;
+  const source = ctx.createBufferSource();
+  source.buffer = getNoiseBuffer(ctx, 0.19);
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.Q.setValueAtTime(1.5, start);
+  filter.frequency.setValueAtTime(380, start);
+  filter.frequency.exponentialRampToValueAtTime(2200, start + 0.085);
+  filter.frequency.exponentialRampToValueAtTime(680, start + 0.19);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.linearRampToValueAtTime(0.26, start + 0.055);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
+
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+
+  source.start(start);
+  source.stop(start + 0.2);
 }
 
 export function playTick(urgent = false) {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { playTick, setAudioMuted } from '../../lib/audio';
+import { playSwoosh, playTick, setAudioMuted } from '../../lib/audio';
 import { setHapticsEnabled, vibrate } from '../../lib/haptics';
 import { useWakeLock } from '../../lib/wakeLock';
 import { GameOverScreen } from './components/GameOverScreen';
@@ -160,7 +160,7 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
       };
       return next;
     });
-    playTick(false);
+    playSwoosh();
     vibrate(10);
   };
 
