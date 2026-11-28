@@ -1,10 +1,9 @@
 .landing {
-  min-height: 100dvh;
   justify-content: center;
   align-items: center;
-  gap: 28px;
-  padding-top: max(24px, env(safe-area-inset-top));
-  padding-bottom: max(32px, env(safe-area-inset-bottom));
+  gap: 24px;
+  padding-top: max(16px, env(safe-area-inset-top));
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
 }
 
 .landing-header {
