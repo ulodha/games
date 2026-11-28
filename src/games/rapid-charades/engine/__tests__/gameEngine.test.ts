@@ -113,6 +113,8 @@ describe('Rapid Charades game engine', () => {
     expect(getTurnMetadata(0, 2)).toEqual({ roundNumber: 1, teamIndex: 0 });
     expect(getTurnMetadata(3, 2)).toEqual({ roundNumber: 2, teamIndex: 1 });
     expect(isMatchComplete(4, 2, 2)).toBe(true);
+    expect(isMatchComplete(0, 2, null)).toBe(false);
+    expect(isMatchComplete(20, 2, null)).toBe(false);
 
     teams = applyTurnScore(teams, 'team-1', 5);
     teams = applyTurnScore(teams, 'team-2', 5);

@@ -80,7 +80,7 @@ export interface TurnRecord {
 }
 
 export interface GameConfig {
-  roundsPerTeam: number;
+  roundsPerTeam: number | null;
   speedPreset: SpeedPreset;
   soundEnabled: boolean;
   hapticsEnabled: boolean;

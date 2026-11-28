@@ -53,13 +53,15 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
 
   const [teams, setTeams] = useState<Team[]>(() => createInitialTeams(2));
   const [config, setConfig] = useState<GameConfig>({
-    roundsPerTeam: 4,
+    roundsPerTeam: null,
     speedPreset: 'classic',
     soundEnabled: true,
     hapticsEnabled: true,
   });
 
-  const [totalRoundsPlanned, setTotalRoundsPlanned] = useState(4);
+  const [totalRoundsPlanned, setTotalRoundsPlanned] = useState<number | null>(
+    null,
+  );
   const [turnIndex, setTurnIndex] = useState(0);
   const [history, setHistory] = useState<TurnRecord[]>([]);
 
@@ -190,7 +192,7 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
     setLiveSlots((prev) => toggleReviewSlotStatus(prev, slotId));
   };
 
-  const handleConfirmTurn = () => {
+  const handleConfirmTurn = (finishMatch = false) => {
     const pointsEarned = computeTurnPoints(liveSlots);
     const updatedTeams = applyTurnScore(teams, activeTeam.id, pointsEarned);
     const nextTurnIndex = turnIndex + 1;
@@ -207,7 +209,10 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
       },
     ]);
 
-    if (isMatchComplete(nextTurnIndex, teams.length, totalRoundsPlanned)) {
+    if (
+      finishMatch ||
+      isMatchComplete(nextTurnIndex, teams.length, totalRoundsPlanned)
+    ) {
       setPhase('gameover');
     } else {
       setTurnIndex(nextTurnIndex);
@@ -217,9 +222,18 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
     }
   };
 
+  const handleEndMatch = () => {
+    if (history.length > 0) {
+      setPhase('gameover');
+    } else {
+      setPhase('setup');
+    }
+  };
+
   const handlePlayTiebreaker = () => {
-    setTotalRoundsPlanned((prev) => prev + 1);
-    setTurnIndex((prev) => prev + 1);
+    const completedTurns = history.length;
+    setTotalRoundsPlanned(Math.floor(completedTurns / teams.length) + 1);
+    setTurnIndex(completedTurns);
     setRackCards(EMPTY_RACK_SLOTS);
     setLiveSlots([]);
     setPhase('draw');
@@ -257,6 +271,7 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
           onStartCountdown={handleStartCountdown}
           onCountdownComplete={handleCountdownComplete}
           onTurnFinished={handleTurnFinished}
+          onEndMatch={handleEndMatch}
         />
       )}
 
@@ -265,13 +280,15 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
           activeTeam={activeTeam}
           teams={teams}
           slots={liveSlots}
+          isEndless={totalRoundsPlanned === null}
           isLastTurnOfMatch={isMatchComplete(
             turnIndex + 1,
             teams.length,
             totalRoundsPlanned,
           )}
           onToggleSlot={handleToggleReviewSlot}
-          onConfirmTurn={handleConfirmTurn}
+          onConfirmTurn={() => handleConfirmTurn(false)}
+          onFinishMatch={() => handleConfirmTurn(true)}
         />
       )}
 

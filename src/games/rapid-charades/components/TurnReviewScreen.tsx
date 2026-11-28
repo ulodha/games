@@ -6,9 +6,11 @@ interface TurnReviewScreenProps {
   activeTeam: Team;
   teams: readonly Team[];
   slots: LiveSlot[];
+  isEndless: boolean;
   isLastTurnOfMatch: boolean;
   onToggleSlot: (slotId: string) => void;
   onConfirmTurn: () => void;
+  onFinishMatch: () => void;
 }
 
 function SnatchedCheckIcon() {
@@ -50,9 +52,11 @@ export function TurnReviewScreen({
   activeTeam,
   teams,
   slots,
+  isEndless,
   isLastTurnOfMatch,
   onToggleSlot,
   onConfirmTurn,
+  onFinishMatch,
 }: TurnReviewScreenProps) {
   const turnPoints = computeTurnPoints(slots);
   const previewTeams = teams.map((t) =>
@@ -117,13 +121,24 @@ export function TurnReviewScreen({
 
       <ScoreStrip teams={previewTeams} activeTeamId={activeTeam.id} />
 
-      <button
-        type="button"
-        className="btn btn--primary btn--lg btn--full"
-        onClick={onConfirmTurn}
-      >
-        {isLastTurnOfMatch ? 'See Final Results 🏆' : 'Confirm & Next Team →'}
-      </button>
+      <div className="review-actions">
+        <button
+          type="button"
+          className="btn btn--primary btn--lg btn--full"
+          onClick={onConfirmTurn}
+        >
+          {isLastTurnOfMatch ? 'See Final Results 🏆' : 'Confirm & Next Team →'}
+        </button>
+        {isEndless && (
+          <button
+            type="button"
+            className="btn btn--ghost btn--full"
+            onClick={onFinishMatch}
+          >
+            Finish Game 🏆
+          </button>
+        )}
+      </div>
     </div>
   );
 }

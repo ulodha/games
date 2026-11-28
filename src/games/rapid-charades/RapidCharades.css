@@ -23,6 +23,19 @@
   font-size: 1.32rem;
 }
 
+.board-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.board-end-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+}
+
 .board-rack {
   flex: 1;
   background: rgba(255, 253, 247, 0.36);
@@ -265,6 +278,10 @@
     0 1px 0 var(--border-ink),
     inset 0 2px 2px rgba(0, 0, 0, 0.25),
     inset 0 -1px 1px rgba(255, 255, 255, 0.3);
+}
+
+.combo-btn--indigo {
+  background: linear-gradient(160deg, #6366f1 0%, #4338ca 100%);
 }
 
 .combo-btn--sky {
@@ -1496,6 +1513,12 @@
 
 .review-row--swallowed .review-badge {
   color: rgba(255, 255, 255, 0.75);
+}
+
+.review-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 /* Game Over */

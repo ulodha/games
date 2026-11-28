@@ -22,7 +22,7 @@ interface SetupScreenProps {
   onBackToHub: () => void;
 }
 
-const ROUND_OPTIONS = [2, 4, 6] as const;
+const ROUND_OPTIONS = [null, 2, 4, 6] as const;
 const SPEED_OPTIONS: SpeedPreset[] = ['fast', 'classic', 'relaxed'];
 
 const SPEED_META: Record<
@@ -71,7 +71,23 @@ function CycleIcon() {
   );
 }
 
-function TurnsIcon() {
+function TurnsIcon({ endless }: { endless: boolean }) {
+  if (endless) {
+    return (
+      <svg
+        className="combo-main-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z" />
+      </svg>
+    );
+  }
   return (
     <svg className="combo-main-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="3" y="5" width="12" height="15" rx="2.5" />
@@ -178,7 +194,7 @@ export function SetupScreen({
   const roundIdx = ROUND_OPTIONS.indexOf(
     config.roundsPerTeam as (typeof ROUND_OPTIONS)[number],
   );
-  const currentRoundIdx = roundIdx >= 0 ? roundIdx : 1;
+  const currentRoundIdx = roundIdx >= 0 ? roundIdx : 0;
   const nextRounds =
     ROUND_OPTIONS[(currentRoundIdx + 1) % ROUND_OPTIONS.length];
 
@@ -186,7 +202,10 @@ export function SetupScreen({
   const currentSpeedIdx = speedIdx >= 0 ? speedIdx : 1;
   const nextSpeed = SPEED_OPTIONS[(currentSpeedIdx + 1) % SPEED_OPTIONS.length];
   const speedInfo = SPEED_META[config.speedPreset];
-  const roundTheme = ROUND_THEMES[config.roundsPerTeam] ?? 'emerald';
+  const isEndless = config.roundsPerTeam === null;
+  const roundTheme = isEndless
+    ? 'indigo'
+    : (ROUND_THEMES[config.roundsPerTeam!] ?? 'emerald');
 
   const handleShuffle = () => {
     setShuffleSpin(true);
@@ -269,20 +288,28 @@ export function SetupScreen({
           type="button"
           className={`combo-btn combo-btn--${roundTheme}`}
           onClick={() => onUpdateConfig({ roundsPerTeam: nextRounds })}
-          aria-label={`Turns: ${config.roundsPerTeam} per team. Tap to switch`}
+          aria-label={
+            isEndless
+              ? 'Turns: Endless, play until you stop. Tap to switch'
+              : `Turns: ${config.roundsPerTeam} per team. Tap to switch`
+          }
         >
           <div className="combo-top">
-            <TurnsIcon />
+            <TurnsIcon endless={isEndless} />
             <CycleIcon />
           </div>
-          <div className="combo-value">{config.roundsPerTeam} TURNS</div>
+          <div className="combo-value">
+            {isEndless ? '∞ TURNS' : `${config.roundsPerTeam} TURNS`}
+          </div>
           <div className="combo-sub">
-            {config.roundsPerTeam * teams.length} total
+            {isEndless
+              ? 'Play till you stop'
+              : `${config.roundsPerTeam! * teams.length} total`}
           </div>
           <div className="combo-dots" aria-hidden="true">
             {ROUND_OPTIONS.map((r) => (
               <span
-                key={r}
+                key={String(r ?? 'endless')}
                 className={`combo-dot ${
                   r === config.roundsPerTeam ? 'combo-dot--active' : ''
                 }`}

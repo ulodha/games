@@ -43,6 +43,7 @@ interface TurnBoardScreenProps {
   onStartCountdown: () => void;
   onCountdownComplete: () => void;
   onTurnFinished: (finalSlots: LiveSlot[]) => void;
+  onEndMatch: () => void;
 }
 
 interface DragState {
@@ -148,6 +149,7 @@ export function TurnBoardScreen({
   onStartCountdown,
   onCountdownComplete,
   onTurnFinished,
+  onEndMatch,
 }: TurnBoardScreenProps) {
   const dropSchedule = SPEED_SCHEDULES[speedPreset].dropAtSec;
   const filledCount = slots.filter((c): c is DealtCard => c !== null).length;
@@ -533,12 +535,23 @@ export function TurnBoardScreen({
     <div className="rc-screen rc-screen--board">
       <header className="board-header">
         <h1>{headerTitle}</h1>
-        <span
-          className="team-pill"
-          style={{ backgroundColor: activeTeam.color }}
-        >
-          {activeTeam.name}
-        </span>
+        <div className="board-header-right">
+          <span
+            className="team-pill"
+            style={{ backgroundColor: activeTeam.color }}
+          >
+            {activeTeam.name}
+          </span>
+          {mode === 'draw' && (
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm board-end-btn"
+              onClick={onEndMatch}
+            >
+              End
+            </button>
+          )}
+        </div>
       </header>
 
       <main

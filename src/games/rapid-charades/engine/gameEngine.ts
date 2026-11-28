@@ -117,8 +117,9 @@ export function getTurnMetadata(turnIndex: number, teamCount: number) {
 export function isMatchComplete(
   completedTurns: number,
   teamCount: number,
-  roundsPerTeam: number,
+  roundsPerTeam: number | null,
 ): boolean {
+  if (roundsPerTeam === null) return false;
   return completedTurns >= teamCount * roundsPerTeam;
 }
 
