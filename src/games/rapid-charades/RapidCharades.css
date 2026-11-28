@@ -1413,25 +1413,25 @@
   color: var(--ink);
 }
 
-.review-row--easy {
+.review-row.review-row--easy {
   background: linear-gradient(155deg, #3b82f6 0%, #2563eb 100%);
   border-color: #1e3a8a;
   color: #ffffff;
 }
 
-.review-row--medium {
+.review-row.review-row--medium {
   background: linear-gradient(155deg, #22c55e 0%, #16a34a 100%);
   border-color: #14532d;
   color: #ffffff;
 }
 
-.review-row--hard {
+.review-row.review-row--hard {
   background: linear-gradient(155deg, #ef4444 0%, #dc2626 100%);
   border-color: #7f1d1d;
   color: #ffffff;
 }
 
-.review-row--swallowed {
+.review-row.review-row--swallowed {
   opacity: 0.92;
 }
 
