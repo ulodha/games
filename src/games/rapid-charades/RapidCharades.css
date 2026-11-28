@@ -1413,25 +1413,50 @@
   color: var(--ink);
 }
 
-.review-row--snatched {
-  background: var(--go-bg);
+.review-row--easy {
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+  border-color: #1d4ed8;
+}
+
+.review-row--medium {
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+  border-color: #15803d;
+}
+
+.review-row--hard {
+  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+  border-color: #b91c1c;
 }
 
 .review-row--swallowed {
-  background: var(--hard-bg);
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .review-status-icon {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
-  border: 2px solid var(--border-ink);
-  background: var(--surface);
+  border: 2.5px solid var(--border-ink);
+  background: #ffffff;
+  box-shadow: 0 2px 0 rgba(35, 33, 46, 0.2);
   display: grid;
   place-items: center;
-  font-weight: 900;
   flex-shrink: 0;
+}
+
+.review-status-svg {
+  width: 22px;
+  height: 22px;
+}
+
+.review-status-icon--snatched {
+  color: #22c55e;
+  border-color: #15803d;
+}
+
+.review-status-icon--swallowed {
+  color: #ef4444;
+  border-color: #b91c1c;
 }
 
 .review-word-col {
@@ -1443,11 +1468,12 @@
   display: block;
   font-family: var(--font-display);
   font-size: 1.05rem;
+  color: var(--ink);
 }
 
 .review-word-col span {
   font-size: 0.8rem;
-  color: var(--ink-muted);
+  color: #374151;
   font-weight: 600;
 }
 
@@ -1455,6 +1481,15 @@
   font-family: var(--font-display);
   font-weight: 900;
   font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.review-row--snatched .review-badge {
+  color: #15803d;
+}
+
+.review-row--swallowed .review-badge {
+  color: #6b7280;
 }
 
 /* Game Over */

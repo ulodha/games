@@ -11,6 +11,41 @@ interface TurnReviewScreenProps {
   onConfirmTurn: () => void;
 }
 
+function SnatchedCheckIcon() {
+  return (
+    <svg
+      className="review-status-svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 13l4.5 4.5L19 7" />
+    </svg>
+  );
+}
+
+function DroppedCrossIcon() {
+  return (
+    <svg
+      className="review-status-svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M6 6l12 12" />
+      <path d="M18 6L6 18" />
+    </svg>
+  );
+}
+
 export function TurnReviewScreen({
   activeTeam,
   teams,
@@ -47,13 +82,20 @@ export function TurnReviewScreen({
             <button
               key={slot.id}
               type="button"
-              className={`card-surface review-row ${
+              className={`card-surface review-row review-row--${slot.difficulty} ${
                 isSnatched ? 'review-row--snatched' : 'review-row--swallowed'
               }`}
               onClick={() => onToggleSlot(slot.id)}
             >
-              <span className="review-status-icon" aria-hidden="true">
-                {isSnatched ? '✓' : '✕'}
+              <span
+                className={`review-status-icon ${
+                  isSnatched
+                    ? 'review-status-icon--snatched'
+                    : 'review-status-icon--swallowed'
+                }`}
+                aria-hidden="true"
+              >
+                {isSnatched ? <SnatchedCheckIcon /> : <DroppedCrossIcon />}
               </span>
               <div className="review-word-col">
                 <strong>{slot.word}</strong>
