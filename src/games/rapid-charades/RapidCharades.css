@@ -1414,22 +1414,25 @@
 }
 
 .review-row--easy {
-  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
-  border-color: #1d4ed8;
+  background: linear-gradient(155deg, #3b82f6 0%, #2563eb 100%);
+  border-color: #1e3a8a;
+  color: #ffffff;
 }
 
 .review-row--medium {
-  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
-  border-color: #15803d;
+  background: linear-gradient(155deg, #22c55e 0%, #16a34a 100%);
+  border-color: #14532d;
+  color: #ffffff;
 }
 
 .review-row--hard {
-  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
-  border-color: #b91c1c;
+  background: linear-gradient(155deg, #ef4444 0%, #dc2626 100%);
+  border-color: #7f1d1d;
+  color: #ffffff;
 }
 
 .review-row--swallowed {
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .review-status-icon {
@@ -1450,7 +1453,7 @@
 }
 
 .review-status-icon--snatched {
-  color: #22c55e;
+  color: #16a34a;
   border-color: #15803d;
 }
 
@@ -1468,12 +1471,13 @@
   display: block;
   font-family: var(--font-display);
   font-size: 1.05rem;
-  color: var(--ink);
+  color: #ffffff;
+  text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.22);
 }
 
 .review-word-col span {
   font-size: 0.8rem;
-  color: #374151;
+  color: rgba(255, 255, 255, 0.9);
   font-weight: 600;
 }
 
@@ -1481,15 +1485,17 @@
   font-family: var(--font-display);
   font-weight: 900;
   font-size: 1.15rem;
-  color: var(--ink);
+  color: #ffffff;
+  text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.22);
 }
 
 .review-row--snatched .review-badge {
-  color: #15803d;
+  color: #ffffff;
+  text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.22);
 }
 
 .review-row--swallowed .review-badge {
-  color: #6b7280;
+  color: rgba(255, 255, 255, 0.75);
 }
 
 /* Game Over */
