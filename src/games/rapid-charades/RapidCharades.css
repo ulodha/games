@@ -1169,6 +1169,8 @@
 
 .rack-slot {
   position: relative;
+  display: block;
+  isolation: isolate;
   overflow: hidden;
   width: 100%;
   height: 100%;
@@ -1225,9 +1227,15 @@
 
 .rack-progress-fill {
   position: absolute;
-  inset: 0 auto 0 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  transform-origin: left center;
+  will-change: transform;
   background: #ffffff;
-  transition: width 60ms linear;
 }
 
 .rack-slot--easy .rack-progress-fill {

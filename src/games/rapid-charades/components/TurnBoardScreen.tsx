@@ -273,7 +273,7 @@ export function TurnBoardScreen({
 
   // Live Mimer Rack RAF loop
   useEffect(() => {
-    if (mode !== 'live') return;
+    if (mode !== 'live' || initialLiveSlotsRef.current.length === 0) return;
 
     const startingSlots = initialLiveSlotsRef.current;
     slotsRef.current = startingSlots;
@@ -291,12 +291,15 @@ export function TurnBoardScreen({
     let rafId = 0;
     let finishTimer = 0;
 
-    const tick = (now: number) => {
+    const tick = () => {
       if (finishedRef.current) return;
 
       if (!pausedRef.current) {
-        const currentElapsed =
-          (now - startTimeRef.current - pausedDurationRef.current) / 1000;
+        const nowMs = performance.now();
+        const currentElapsed = Math.max(
+          0,
+          (nowMs - startTimeRef.current - pausedDurationRef.current) / 1000,
+        );
         elapsedRef.current = currentElapsed;
         setElapsedSec(currentElapsed);
 
@@ -734,10 +737,10 @@ export function TurnBoardScreen({
               const isActive = slot.status === 'active';
               const isSnatched = slot.status === 'snatched';
               const remaining = Math.max(0, slot.dropAtSec - elapsedSec);
-              const pct = Math.max(
-                0,
-                Math.min(100, (remaining / slot.dropAtSec) * 100),
-              );
+              const ratio =
+                slot.dropAtSec > 0
+                  ? Math.max(0, Math.min(1, remaining / slot.dropAtSec))
+                  : 0;
               const isUrgent = isActive && remaining <= 3.5;
               const isNext = isActive && slot.id === nextActiveId;
 
@@ -773,7 +776,7 @@ export function TurnBoardScreen({
                   {isActive && (
                     <div
                       className="rack-progress-fill"
-                      style={{ width: `${pct}%` }}
+                      style={{ transform: `scaleX(${ratio})` }}
                       aria-hidden="true"
                     />
                   )}
