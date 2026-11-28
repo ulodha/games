@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { playSwoosh, playTick, setAudioMuted } from '../../lib/audio';
+import { playSwoosh, setAudioMuted } from '../../lib/audio';
 import { setHapticsEnabled, vibrate } from '../../lib/haptics';
 import { useWakeLock } from '../../lib/wakeLock';
 import { GameOverScreen } from './components/GameOverScreen';
@@ -145,7 +145,7 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
       next[slotIndex] = card;
       return next;
     });
-    playTick(false);
+    playSwoosh();
     vibrate(15);
   };
 
@@ -167,7 +167,7 @@ export function RapidCharadesApp({ onBackToHub }: RapidCharadesAppProps) {
   const handleMoveSlot = (fromIndex: number, toIndex: number) => {
     if (fromIndex === toIndex) return;
     setRackCards((prev) => moveRackSlot(prev, fromIndex, toIndex) as RackSlots);
-    playTick(false);
+    playSwoosh();
     vibrate(15);
   };
 

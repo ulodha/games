@@ -101,14 +101,14 @@ export function playSwoosh() {
 
   const filter = ctx.createBiquadFilter();
   filter.type = 'bandpass';
-  filter.Q.setValueAtTime(1.5, start);
-  filter.frequency.setValueAtTime(380, start);
-  filter.frequency.exponentialRampToValueAtTime(2200, start + 0.085);
-  filter.frequency.exponentialRampToValueAtTime(680, start + 0.19);
+  filter.Q.setValueAtTime(1.1, start);
+  filter.frequency.setValueAtTime(320, start);
+  filter.frequency.exponentialRampToValueAtTime(1350, start + 0.085);
+  filter.frequency.exponentialRampToValueAtTime(520, start + 0.19);
 
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.linearRampToValueAtTime(0.26, start + 0.055);
+  gain.gain.linearRampToValueAtTime(0.11, start + 0.06);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
 
   source.connect(filter);
