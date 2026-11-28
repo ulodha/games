@@ -27,24 +27,21 @@ const SPEED_OPTIONS: SpeedPreset[] = ['fast', 'classic', 'relaxed'];
 
 const SPEED_META: Record<
   SpeedPreset,
-  { label: string; sec: number; ticks: string; theme: string }
+  { label: string; sec: number; theme: string }
 > = {
   fast: {
     label: 'FAST',
     sec: 22,
-    ticks: '7 · 12 · 17 · 22s',
     theme: 'coral',
   },
   classic: {
     label: 'CLASSIC',
     sec: 30,
-    ticks: '10 · 16.5 · 23 · 30s',
     theme: 'amber',
   },
   relaxed: {
     label: 'RELAXED',
     sec: 42,
-    ticks: '14 · 23 · 32 · 42s',
     theme: 'teal',
   },
 };
@@ -305,9 +302,8 @@ export function SetupScreen({
             <CycleIcon />
           </div>
           <div className="combo-value">
-            {speedInfo.label} · {speedInfo.sec}s
+            {speedInfo.label} · {speedInfo.sec} secs
           </div>
-          <div className="combo-sub">{speedInfo.ticks}</div>
           <div className="combo-dots" aria-hidden="true">
             {SPEED_OPTIONS.map((opt) => (
               <span
